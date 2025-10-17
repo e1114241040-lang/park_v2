@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>SDGs性別平權證書</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "標楷體", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #f0f0f0;
+      height: 100vh;
+    }
+
+    #certificate {
+      width: 800px;
+      height: 600px;
+      padding: 40px;
+      text-align: center;
+      border: 10px solid #4CAF50;
+      background-color: #fff;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    #certificate h1 {
+      font-size: 36px;
+      color: #4CAF50;
+      margin-bottom: 40px;
+    }
+
+    #certificate h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+    }
+
+    #certificate .name {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    #inputSection {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    input[type="text"] {
+      padding: 8px 12px;
+      font-size: 18px;
+      border: 2px solid #333;
+      border-radius: 5px;
+      width: 250px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin-left: 10px;
+      cursor: pointer;
+      border: none;
+      background-color: #4CAF50;
+      color: #fff;
+      border-radius: 5px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate, #certificate * { visibility: visible; }
+      #certificate { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="certificate">
+  <h1>SDGs 性別平權小達人</h1>
+  <h2>證書頒發給</h2>
+  <div class="name" id="displayName">[姓名]</div>
+  <p>恭喜你完成性別平權學習，展現出對平等的理解與實踐！</p>
+</div>
+
+<div id="inputSection">
+  <input type="text" id="userName" placeholder="請輸入姓名">
+  <button id="updateBtn">更新姓名</button>
+  <button id="printBtn">下載/列印證書</button>
+</div>
+
+<script>
+const userNameInput = document.getElementById('userName');
+const displayName = document.getElementById('displayName');
+const updateBtn = document.getElementById('updateBtn');
+const printBtn = document.getElementById('printBtn');
+
+// 更新姓名到證書上
+updateBtn.addEventListener('click', () => {
+  const name = userNameInput.value.trim();
+  if(name === ''){
+    alert('請輸入姓名！');
+    return;
+  }
+  displayName.textContent = name;
+});
+
+// 列印/下載證書
+printBtn.addEventListener('click', () => {
+  const name = userNameInput.value.trim();
+  if(name === ''){
+    alert('請先輸入姓名！');
+    return;
+  }
+  displayName.textContent = name; // 確保列印時帶入姓名
+  window.print();
+});
+</script>
+
+</body>
+</html>

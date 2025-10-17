@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>SDGs性別平權 -情境題</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('bg1.jpg') no-repeat center/cover;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background-color: rgba(255,255,255,0.9);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    #title { font-weight: bold; font-size: 20px; }
+    #score { font-size: 18px; }
+
+    .flower {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .question-box {
+      position: absolute;
+      bottom: 120px;
+      width: 300px;
+      background: rgba(255,255,255,0.95);
+      border: 2px solid #333;
+      border-radius: 10px;
+      padding: 10px;
+      display: none;
+      z-index: 15;
+    }
+
+    .dropzone {
+      border: 2px dashed #333;
+      min-height: 50px;
+      margin: 5px 0;
+      padding: 5px;
+      border-radius: 5px;
+      background-color: #f9f9f9;
+    }
+
+    .draggable {
+      display: inline-block;
+      padding: 5px 10px;
+      margin: 3px;
+      background-color: #ffcccb;
+      border-radius: 5px;
+      cursor: grab;
+    }
+
+    #resultBox {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #fff;
+      padding: 20px 30px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      display: none;
+      text-align: center;
+      z-index: 20;
+    }
+
+    #resultBox button {
+      margin-top: 15px;
+      padding: 8px 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div id="title">SDGs性別平權 -情境題</div>
+  <div id="score">答對題數: 0 / 3</div>
+</header>
+
+<div id="gameArea">
+  <!-- 3個花朵圖示 -->
+  <img src="flower.png" class="flower" id="flower1">
+  <img src="flower.png" class="flower" id="flower2">
+  <img src="flower.png" class="flower" id="flower3">
+
+  <!-- 3個題目框 -->
+  <div class="question-box" id="question1">
+    <h4>請將以下行為分類：</h4>
+    <div class="draggable" draggable="true" id="q1a1">男性與女性都有機會領導團隊</div>
+    <div class="draggable" draggable="true" id="q1a2">女性不適合擔任主管</div>
+    <div>性別平等：
+      <div class="dropzone" id="q1DropEqual"></div>
+    </div>
+    <div>性別不平等：
+      <div class="dropzone" id="q1DropUnequal"></div>
+    </div>
+  </div>
+
+  <div class="question-box" id="question2">
+    <h4>請將以下行為分類：</h4>
+    <div class="draggable" draggable="true" id="q2a1">男孩和女孩都可以學編程</div>
+    <div class="draggable" draggable="true" id="q2a2">女孩不應該參加體育課</div>
+    <div>性別平等：
+      <div class="dropzone" id="q2DropEqual"></div>
+    </div>
+    <div>性別不平等：
+      <div class="dropzone" id="q2DropUnequal"></div>
+    </div>
+  </div>
+
+  <div class="question-box" id="question3">
+    <h4>請將以下行為分類：</h4>
+    <div class="draggable" draggable="true" id="q3a1">工作機會不分性別</div>
+    <div class="draggable" draggable="true" id="q3a2">男性比女性更適合特定職業</div>
+    <div>性別平等：
+      <div class="dropzone" id="q3DropEqual"></div>
+    </div>
+    <div>性別不平等：
+      <div class="dropzone" id="q3DropUnequal"></div>
+    </div>
+  </div>
+</div>
+
+<div id="resultBox">
+  <h3 id="resultText"></h3>
+  <button id="resultButton"></button>
+</div>
+
+<script>
+let score = 0;
+const questionStatus = [false,false,false]; // 每題是否答對
+
+// 隨機擺放花朵（下半部且不重疊）
+const flowers = [document.getElementById('flower1'), document.getElementById('flower2'), document.getElementById('flower3')];
+const flowerWidth = 200, flowerHeight = 200;
+const positions = [];
+
+flowers.forEach(flower => {
+  let tries = 0;
+  while(tries < 100){
+    const minTop = window.innerHeight*0.5;
+    const maxTop = window.innerHeight - flowerHeight;
+    const maxLeft = window.innerWidth - flowerWidth;
+    const top = Math.random() * (maxTop - minTop) + minTop;
+    const left = Math.random() * maxLeft;
+    let overlap = positions.some(pos => Math.abs(pos.top - top) < flowerHeight && Math.abs(pos.left - left) < flowerWidth);
+    if(!overlap){
+      positions.push({top,left});
+      flower.style.top = `${top}px`;
+      flower.style.left = `${left}px`;
+      break;
+    }
+    tries++;
+  }
+});
+
+// 點擊花朵顯示題目
+flowers.forEach((flower,index)=>{
+  flower.addEventListener('click',()=>{
+    document.querySelectorAll('.question-box').forEach(q=>q.style.display='none');
+    if(!questionStatus[index]) // 如果尚未答對才顯示
+      document.getElementById(`question${index+1}`).style.display='block';
+  });
+});
+
+// 拖放功能
+const draggables = document.querySelectorAll('.draggable');
+draggables.forEach(item=>{
+  item.addEventListener('dragstart', e=>{
+    e.dataTransfer.setData('text', e.target.id);
+  });
+});
+
+const dropzones = document.querySelectorAll('.dropzone');
+dropzones.forEach(zone=>{
+  zone.addEventListener('dragover', e=>e.preventDefault());
+  zone.addEventListener('drop', e=>{
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text');
+    const dragged = document.getElementById(id);
+    zone.appendChild(dragged);
+
+    // 拖放後檢查每題答案
+    checkQuestion(1, ['q1a1'], ['q1a2'], 'q1DropEqual','q1DropUnequal');
+    checkQuestion(2, ['q2a1'], ['q2a2'], 'q2DropEqual','q2DropUnequal');
+    checkQuestion(3, ['q3a1'], ['q3a2'], 'q3DropEqual','q3DropUnequal');
+
+    if(questionStatus.every(status=>status)) showResult();
+  });
+});
+
+// 判斷單題答案
+function checkQuestion(index, equalIds, unequalIds, equalZoneId, unequalZoneId){
+  if(questionStatus[index-1]) return; // 已答對跳過
+  const equalZone = document.getElementById(equalZoneId);
+  const unequalZone = document.getElementById(unequalZoneId);
+
+  const correctEqual = equalIds.every(id=>equalZone.contains(document.getElementById(id)));
+  const correctUnequal = unequalIds.every(id=>unequalZone.contains(document.getElementById(id)));
+
+  if(correctEqual && correctUnequal){
+    questionStatus[index-1] = true;
+    score++;
+    document.getElementById('score').innerText = `答對題數: ${score} / 3`;
+    // **答對後自動關閉題目框**
+    document.getElementById(`question${index}`).style.display='none';
+  }
+}
+
+// 顯示結果
+function showResult(){
+  const box = document.getElementById('resultBox');
+  const text = document.getElementById('resultText');
+  const btn = document.getElementById('resultButton');
+
+  if(score <= 1){
+    text.innerText = '再加油';
+    btn.innerText = '再次挑戰';
+    btn.onclick = ()=>location.reload();
+  } else if(score <= 2){
+    text.innerText = '進步中';
+    btn.innerText = '再次挑戰';
+    btn.onclick = ()=>location.reload();
+  } else {
+    text.innerText = '平權達人';
+    btn.innerText = '下載學習證書';
+    btn.onclick = ()=>window.location.href='level3.html';
+  }
+  box.style.display='block';
+}
+</script>
+</body>
+</html>

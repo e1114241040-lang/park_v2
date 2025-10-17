@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>SDGs性別平權</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #a3d9a5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background-color: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    #title { font-weight: bold; font-size: 20px; }
+    #score { font-size: 18px; }
+    #village {
+      position: relative;
+      width: 100%;
+      height: 80vh;
+      background: url('images.jpg') no-repeat center/cover;
+      overflow: hidden;
+    }
+    .balloon {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .balloon:hover { transform: scale(1.2); }
+    .balloon.completed { opacity: 0.5; pointer-events: none; }
+    #message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #fff;
+      padding: 20px 30px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      display: none;
+      z-index: 20;
+      text-align: center;
+      width: 300px;
+    }
+    #message h3 { margin-top: 0; }
+    .option-btn {
+      display: block;
+      margin: 10px auto;
+      padding: 8px 15px;
+      font-size: 16px;
+      cursor: pointer;
+      border: 1px solid #333;
+      border-radius: 5px;
+      background-color: #f0f0f0;
+    }
+    #actionButton {
+      margin-top: 15px;
+      padding: 8px 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div id="title">SDGs性別平權</div>
+  <div id="score">答對題數: 0 / 10</div>
+</header>
+
+<div id="village">
+  <!-- 10個熱氣球 -->
+  <div class="balloon" id="balloon1"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon2"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon3"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon4"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon5"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon6"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon7"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon8"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon9"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+  <div class="balloon" id="balloon10"><img src="image2.png" alt="熱氣球" style="width:100%;height:100%;"></div>
+</div>
+
+<div id="message">
+  <h3 id="questionText"></h3>
+  <div id="optionsContainer"></div>
+  <button id="actionButton" style="display:none;"></button>
+</div>
+
+<script>
+const questions = [
+  {q: "性別平等是SDGs的哪一項目標？", options:["第1項","第5項","第10項"], answer:1},
+  {q: "性別平權包含哪個層面？", options:["教育、就業、參政","運動、音樂、旅遊","科技、藝術、醫療"], answer:0},
+  {q: "性別平等的重要性是？", options:["提高社會發展","只有女性受益","無關社會發展"], answer:0},
+  {q: "企業推動性別平等會？", options:["提升企業形象","降低生產力","增加性別歧視"], answer:0},
+  {q: "教育公平是否與性別平等相關？", options:["是","否","不一定"], answer:0},
+  {q: "性別薪資差距意味著？", options:["同工不同酬","完全平等","女性薪水更高"], answer:0},
+  {q: "性別平權政策通常由誰推動？", options:["政府、企業、社會團體","只有政府","只有女性"], answer:0},
+  {q: "在家庭中性別平等的重要性？", options:["促進家庭和諧","無影響","造成衝突"], answer:0},
+  {q: "性別平等教育應從哪裡開始？", options:["學校、家庭、社會","只在大學","僅成年人"], answer:0},
+  {q: "達成性別平等有助於？", options:["減少貧窮、促進經濟發展","增加社會問題","沒有影響"], answer:0},
+];
+
+let score = 0;
+let answered = 0;
+
+// 顯示題目
+function showQuestion(balloonId, index) {
+  const q = questions[index];
+  const messageDiv = document.getElementById("message");
+  const questionText = document.getElementById("questionText");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const actionButton = document.getElementById("actionButton");
+
+  messageDiv.style.display = "block";
+  actionButton.style.display = "none";
+  questionText.innerText = q.q;
+  optionsContainer.innerHTML = "";
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.className = "option-btn";
+    btn.onclick = () => {
+      if(i === q.answer){
+        score++;
+        alert("答對了！");
+      } else {
+        alert(`答錯了！正確答案是: ${q.options[q.answer]}`);
+      }
+      answered++;
+      document.getElementById("score").innerText = `答對題數: ${score} / 10`;
+      document.getElementById(balloonId).classList.add("completed");
+      messageDiv.style.display = "none";
+
+      if(answered === questions.length){
+        showResult();
+      }
+    };
+    optionsContainer.appendChild(btn);
+  });
+}
+
+// 顯示結果
+function showResult(){
+  const msgDiv = document.getElementById("message");
+  const msgText = document.getElementById("questionText");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const actionButton = document.getElementById("actionButton");
+
+  optionsContainer.innerHTML = "";
+  actionButton.style.display = "inline-block";
+
+  if(score >= 8){
+    msgText.innerText = `恭喜你！答對 ${score} 題，前往下一關`;
+    actionButton.innerText = "下一關";
+    actionButton.onclick = () => { window.location.href = "level2.html"; }
+  } else {
+    msgText.innerText = `你答對 ${score} 題，未達標，請重新挑戰`;
+    actionButton.innerText = "重新挑戰";
+    actionButton.onclick = () => { window.location.reload(); }
+  }
+  msgDiv.style.display = "block";
+}
+
+// 隨機分布氣球並綁定點擊事件
+const village = document.getElementById("village");
+for(let i=1;i<=10;i++){
+  const balloon = document.getElementById(`balloon${i}`);
+  const maxTop = village.clientHeight - 100; 
+  const maxLeft = village.clientWidth - 100;
+  balloon.style.top = `${Math.random() * maxTop}px`;
+  balloon.style.left = `${Math.random() * maxLeft}px`;
+
+  balloon.addEventListener("click", ()=>showQuestion(`balloon${i}`, i-1));
+}
+</script>
+
+</body>
+</html>
